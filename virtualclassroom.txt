@@ -1,0 +1,236 @@
+import java.util.*;
+
+class Student {
+    String id;
+    Map<String, List<String>> submittedAssignments = new HashMap<>();
+
+    Student(String id) {
+        this.id = id;
+    }
+
+    void submitAssignment(String className, String assignment) {
+        submittedAssignments.putIfAbsent(className, new ArrayList<>());
+        submittedAssignments.get(className).add(assignment);
+    }
+}
+
+class Classroom {
+    String name;
+    Map<String, Student> students = new HashMap<>();
+    List<String> assignments = new ArrayList<>();
+
+    Classroom(String name) {
+        this.name = name;
+    }
+
+    void addStudent(Student student) {
+        students.put(student.id, student);
+    }
+
+    void scheduleAssignment(String assignment) {
+        assignments.add(assignment);
+    }
+}
+
+public class VirtualClassroomManager {
+    static Map<String, Classroom> classrooms = new HashMap<>();
+    static Map<String, Student> allStudents = new HashMap<>();
+    static Scanner scanner = new Scanner(System.in);
+
+    public static void main(String[] args) {
+        System.out.println("=== Virtual Classroom Manager ===");
+        System.out.println("Commands:");
+        System.out.println("add_classroom [className]");
+        System.out.println("add_student [studentID] [className]");
+        System.out.println("schedule_assignment [className] [assignmentDetails]");
+        System.out.println("submit_assignment [studentID] [className] [assignmentDetails]");
+        System.out.println("list_classrooms");
+        System.out.println("list_students [className]");
+        System.out.println("list_assignments [className]");
+        System.out.println("remove_classroom [className]");
+        System.out.println("exit");
+
+        while (true) {
+            System.out.print("\nEnter command: ");
+            String input = scanner.nextLine();
+            String[] parts = input.split(" ", 3);
+
+            if (parts.length == 0) continue;
+
+            String command = parts[0];
+
+            switch (command) {
+                case "add_classroom":
+                    if (parts.length < 2) {
+                        System.out.println("Usage: add_classroom [className]");
+                        break;
+                    }
+                    addClassroom(parts[1]);
+                    break;
+
+                case "add_student":
+                    if (parts.length < 3) {
+                        System.out.println("Usage: add_student [studentID] [className]");
+                        break;
+                    }
+                    addStudent(parts[1], parts[2]);
+                    break;
+
+                case "schedule_assignment":
+                    if (parts.length < 3) {
+                        System.out.println("Usage: schedule_assignment [className] [assignmentDetails]");
+                        break;
+                    }
+                    scheduleAssignment(parts[1], parts[2]);
+                    break;
+
+                case "submit_assignment":
+                    String[] submitParts = input.split(" ", 4);
+                    if (submitParts.length < 4) {
+                        System.out.println("Usage: submit_assignment [studentID] [className] [assignmentDetails]");
+                        break;
+                    }
+                    submitAssignment(submitParts[1], submitParts[2], submitParts[3]);
+                    break;
+
+                case "list_classrooms":
+                    listClassrooms();
+                    break;
+
+                case "list_students":
+                    if (parts.length < 2) {
+                        System.out.println("Usage: list_students [className]");
+                        break;
+                    }
+                    listStudents(parts[1]);
+                    break;
+
+                case "list_assignments":
+                    if (parts.length < 2) {
+                        System.out.println("Usage: list_assignments [className]");
+                        break;
+                    }
+                    listAssignments(parts[1]);
+                    break;
+
+                case "remove_classroom":
+                    if (parts.length < 2) {
+                        System.out.println("Usage: remove_classroom [className]");
+                        break;
+                    }
+                    removeClassroom(parts[1]);
+                    break;
+
+                case "exit":
+                    System.out.println("Exiting Virtual Classroom Manager.");
+                    return;
+
+                default:
+                    System.out.println("Unknown command: " + command);
+            }
+        }
+    }
+
+    static void addClassroom(String name) {
+        if (classrooms.containsKey(name)) {
+            System.out.println("Classroom " + name + " already exists.");
+        } else {
+            classrooms.put(name, new Classroom(name));
+            System.out.println("Classroom " + name + " has been created.");
+        }
+    }
+
+    static void addStudent(String id, String className) {
+        Classroom classroom = classrooms.get(className);
+        if (classroom == null) {
+            System.out.println("Classroom " + className + " does not exist.");
+            return;
+        }
+
+        Student student = allStudents.getOrDefault(id, new Student(id));
+        allStudents.put(id, student);
+        classroom.addStudent(student);
+        System.out.println("Student " + id + " has been enrolled in " + className + ".");
+    }
+
+    static void scheduleAssignment(String className, String details) {
+        Classroom classroom = classrooms.get(className);
+        if (classroom == null) {
+            System.out.println("Classroom " + className + " does not exist.");
+            return;
+        }
+
+        classroom.scheduleAssignment(details);
+        System.out.println("Assignment for " + className + " has been scheduled.");
+    }
+
+    static void submitAssignment(String studentID, String className, String details) {
+        Classroom classroom = classrooms.get(className);
+        if (classroom == null) {
+            System.out.println("Classroom " + className + " does not exist.");
+            return;
+        }
+
+        Student student = classroom.students.get(studentID);
+        if (student == null) {
+            System.out.println("Student " + studentID + " is not enrolled in " + className + ".");
+            return;
+        }
+
+        student.submitAssignment(className, details);
+        System.out.println("Assignment submitted by Student " + studentID + " in " + className + ".");
+    }
+
+    static void listClassrooms() {
+        if (classrooms.isEmpty()) {
+            System.out.println("No classrooms available.");
+        } else {
+            System.out.println("Classrooms:");
+            for (String name : classrooms.keySet()) {
+                System.out.println("- " + name);
+            }
+        }
+    }
+
+    static void listStudents(String className) {
+        Classroom classroom = classrooms.get(className);
+        if (classroom == null) {
+            System.out.println("Classroom " + className + " does not exist.");
+            return;
+        }
+
+        if (classroom.students.isEmpty()) {
+            System.out.println("No students enrolled in " + className + ".");
+        } else {
+            System.out.println("Students in " + className + ":");
+            for (String id : classroom.students.keySet()) {
+                System.out.println("- " + id);
+            }
+        }
+    }
+
+    static void listAssignments(String className) {
+        Classroom classroom = classrooms.get(className);
+        if (classroom == null) {
+            System.out.println("Classroom " + className + " does not exist.");
+            return;
+        }
+
+        if (classroom.assignments.isEmpty()) {
+            System.out.println("No assignments scheduled for " + className + ".");
+        } else {
+            System.out.println("Assignments for " + className + ":");
+            for (String assignment : classroom.assignments) {
+                System.out.println("- " + assignment);
+            }
+        }
+    }
+
+    static void removeClassroom(String className) {
+        if (classrooms.remove(className) != null) {
+            System.out.println("Classroom " + className + " has been removed.");
+        } else {
+            System.out.println("Classroom " + className + " does not exist.");
+        }
+    }
+}

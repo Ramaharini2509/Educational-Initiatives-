@@ -1,0 +1,134 @@
+import java.util.*;
+
+interface Observer {
+    void update(String message);
+}
+class Student implements Observer {
+    private String name;
+    public Student(String name) { this.name = name; }
+    public void update(String message) {
+        System.out.println(name + " received notification: " + message);
+    }
+}
+class Classroom {
+    private List<Observer> students = new ArrayList<>();
+    public void addStudent(Observer s) { students.add(s); }
+    public void notifyAllStudents(String msg) {
+        for (Observer s : students) s.update(msg);
+    }
+}
+
+interface PaymentStrategy {
+    void pay(int amount);
+}
+class CreditCardPayment implements PaymentStrategy {
+    public void pay(int amount) { System.out.println("Paid " + amount + " using Credit Card."); }
+}
+class UPIPayment implements PaymentStrategy {
+    public void pay(int amount) { System.out.println("Paid " + amount + " using UPI."); }
+}
+class ShoppingCart {
+    private PaymentStrategy paymentStrategy;
+    public void setPaymentStrategy(PaymentStrategy ps) { this.paymentStrategy = ps; }
+    public void checkout(int amount) { paymentStrategy.pay(amount); }
+}
+
+class Logger {
+    private static Logger instance;
+    private Logger() {}
+    public static Logger getInstance() {
+        if (instance == null) instance = new Logger();
+        return instance;
+    }
+    public void log(String msg) { System.out.println("[LOG]: " + msg); }
+}
+
+interface Shape {
+    void draw();
+}
+class Circle implements Shape {
+    public void draw() { System.out.println("Drawing Circle"); }
+}
+class Square implements Shape {
+    public void draw() { System.out.println("Drawing Square"); }
+}
+class ShapeFactory {
+    public Shape getShape(String type) {
+        if (type.equalsIgnoreCase("circle")) return new Circle();
+        if (type.equalsIgnoreCase("square")) return new Square();
+        return null;
+    }
+}
+
+interface MediaPlayer {
+    void play(String filename);
+}
+class AudioPlayer implements MediaPlayer {
+    public void play(String filename) { System.out.println("Playing audio file: " + filename); }
+}
+class VideoPlayer {
+    public void playVideo(String filename) { System.out.println("Playing video file: " + filename); }
+}
+class MediaAdapter implements MediaPlayer {
+    private VideoPlayer videoPlayer;
+    public MediaAdapter(VideoPlayer vp) { this.videoPlayer = vp; }
+    public void play(String filename) { videoPlayer.playVideo(filename); }
+}
+
+interface Coffee {
+    String getDescription();
+    double getCost();
+}
+class SimpleCoffee implements Coffee {
+    public String getDescription() { return "Simple Coffee"; }
+    public double getCost() { return 10; }
+}
+class MilkDecorator implements Coffee {
+    private Coffee coffee;
+    public MilkDecorator(Coffee c) { this.coffee = c; }
+    public String getDescription() { return coffee.getDescription() + ", Milk"; }
+    public double getCost() { return coffee.getCost() + 5; }
+}
+class SugarDecorator implements Coffee {
+    private Coffee coffee;
+    public SugarDecorator(Coffee c) { this.coffee = c; }
+    public String getDescription() { return coffee.getDescription() + ", Sugar"; }
+    public double getCost() { return coffee.getCost() + 2; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("===== BEHAVIORAL PATTERNS =====");
+        Classroom classroom = new Classroom();
+        classroom.addStudent(new Student("Alice"));
+        classroom.addStudent(new Student("Bob"));
+        classroom.notifyAllStudents("Exam on Monday!");
+
+        ShoppingCart cart = new ShoppingCart();
+        cart.setPaymentStrategy(new CreditCardPayment());
+        cart.checkout(500);
+        cart.setPaymentStrategy(new UPIPayment());
+        cart.checkout(300);
+
+        System.out.println("\n===== CREATIONAL PATTERNS =====");
+        Logger logger = Logger.getInstance();
+        logger.log("Application started.");
+
+        ShapeFactory factory = new ShapeFactory();
+        Shape circle = factory.getShape("circle");
+        circle.draw();
+        Shape square = factory.getShape("square");
+        square.draw();
+
+        System.out.println("\n===== STRUCTURAL PATTERNS =====");
+        MediaPlayer audio = new AudioPlayer();
+        audio.play("song.mp3");
+        MediaPlayer video = new MediaAdapter(new VideoPlayer());
+        video.play("movie.mp4");
+
+        Coffee coffee = new SimpleCoffee();
+        coffee = new MilkDecorator(coffee);
+        coffee = new SugarDecorator(coffee);
+        System.out.println("Order: " + coffee.getDescription() + " | Cost: " + coffee.getCost());
+    }
+}
